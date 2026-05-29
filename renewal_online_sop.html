@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>續約線上簽約流程說明書 v0.2｜一方 OnePlace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#172033;
+    --ink-soft:#3A465C;
+    --paper:#F6F7FB;
+    --paper-2:#EDF0F7;
+    --card:#FFFFFF;
+    /* 軌道色：系統自動 / 同事手動 / 線上簽約 / 完成 */
+    --auto:#2563A8;     --auto-bg:rgba(37,99,168,.10);
+    --manual:#C7793B;   --manual-bg:rgba(199,121,59,.12);
+    --sign:#7A4DBE;     --sign-bg:rgba(122,77,190,.11);
+    --ok:#1C9C77;       --ok-bg:rgba(28,156,119,.12);
+    --accent:#C75B39;
+    --line:#E2E7F0;
+    --muted:#7E8AA0;
+    --shadow:0 1px 2px rgba(23,32,51,.04),0 8px 26px rgba(23,32,51,.07);
+    --shadow-lg:0 6px 16px rgba(23,32,51,.09),0 28px 52px rgba(23,32,51,.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Noto Sans TC',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 8% 4%,rgba(37,99,168,.06),transparent 36%),
+      radial-gradient(circle at 92% 96%,rgba(199,121,59,.06),transparent 40%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px 130px}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:80px 0 44px;position:relative}
+  .kicker{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:13px;font-weight:700;letter-spacing:.16em;
+    color:var(--auto);text-transform:uppercase;margin-bottom:20px;
+    opacity:0;animation:rise .7s .05s forwards;
+  }
+  .kicker::before{content:"";width:30px;height:2px;background:var(--auto)}
+  .ver{
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;
+    background:var(--ink);color:var(--paper);padding:2px 9px;border-radius:6px;letter-spacing:.04em;
+  }
+  .hero h1{
+    font-family:'Noto Serif TC',serif;font-weight:900;
+    font-size:clamp(33px,5.6vw,56px);line-height:1.14;letter-spacing:-.01em;
+    color:var(--ink);opacity:0;animation:rise .7s .15s forwards;
+  }
+  .hero h1 em{font-style:normal;color:var(--auto)}
+  .hero p.lede{
+    margin-top:20px;font-size:18px;color:var(--ink-soft);max-width:660px;
+    opacity:0;animation:rise .7s .28s forwards;
+  }
+  .meta-row{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px;opacity:0;animation:rise .7s .4s forwards;}
+  .tag{
+    background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:7px 16px;font-size:13px;font-weight:500;color:var(--ink-soft);box-shadow:var(--shadow);
+  }
+  .tag b{color:var(--auto);font-weight:700}
+
+  /* ---------- 軌道圖例 ---------- */
+  .legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:26px;opacity:0;animation:rise .7s .5s forwards;}
+  .legend .lg{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+  .legend .dot{width:12px;height:12px;border-radius:4px;flex-shrink:0}
+  .dot.auto{background:var(--auto)}.dot.manual{background:var(--manual)}
+  .dot.sign{background:var(--sign)}.dot.ok{background:var(--ok)}
+
+  /* ---------- SECTION ---------- */
+  section{margin-top:68px;scroll-margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:26px}
+  .sec-num{
+    font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;
+    color:var(--auto);border:1.5px solid var(--auto);border-radius:8px;padding:3px 9px;flex-shrink:0;
+  }
+  .sec-head h2{font-family:'Noto Serif TC',serif;font-weight:700;font-size:clamp(23px,3.2vw,31px);letter-spacing:-.01em;}
+  .sec-head .sub{font-size:14px;color:var(--muted);margin-top:4px;font-weight:400}
+
+  /* ---------- 定位列 ---------- */
+  .anchor-row{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--card);border:1px solid var(--line);border-left:5px solid var(--auto);
+    border-radius:14px;padding:20px 24px;box-shadow:var(--shadow);font-size:16px;
+  }
+  .anchor-row .step-chip{font-weight:700;color:var(--auto)}
+  .anchor-row .arrow{color:var(--muted);font-weight:700}
+
+  /* ---------- 兩條動線 ---------- */
+  .lanes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+  .lane{
+    background:var(--card);border-radius:18px;padding:26px 24px;box-shadow:var(--shadow);
+    border:1px solid var(--line);position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s;
+  }
+  .lane:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+  .lane::before{content:"";position:absolute;top:0;left:0;width:100%;height:5px}
+  .lane.pay::before{background:linear-gradient(90deg,var(--auto),#5C9BD6)}
+  .lane.sign::before{background:linear-gradient(90deg,var(--sign),#A988DD)}
+  .lane-ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:14px}
+  .lane.pay .lane-ico{background:var(--auto-bg)}
+  .lane.sign .lane-ico{background:var(--sign-bg)}
+  .lane h3{font-family:'Noto Serif TC',serif;font-size:20px;font-weight:700;margin-bottom:3px}
+  .lane .lane-label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+  .lane.pay .lane-label{color:var(--auto)}
+  .lane.sign .lane-label{color:var(--sign)}
+  .lane-steps{list-style:none;display:flex;flex-direction:column;gap:9px}
+  .lane-steps li{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink-soft)}
+  .lane-steps li span.n{flex-shrink:0;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;display:grid;place-items:center;color:#fff;margin-top:3px}
+  .lane.pay .n{background:var(--auto)}.lane.sign .n{background:var(--sign)}
+
+  /* ---------- 兩大改動 ---------- */
+  .changes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .change{
+    background:linear-gradient(135deg,#FFFFFF,#F3F6FC);
+    border:1.5px solid var(--auto);border-radius:18px;padding:24px 24px 22px;position:relative;box-shadow:var(--shadow);
+  }
+  .change .badge{
+    position:absolute;top:-13px;left:22px;background:var(--auto);color:#fff;
+    font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;letter-spacing:.05em;
+  }
+  .change h3{font-family:'Noto Serif TC',serif;font-size:19px;font-weight:700;margin:8px 0 12px;color:var(--ink)}
+  .change ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+  .change li{font-size:14.5px;color:var(--ink-soft);padding-left:20px;position:relative}
+  .change li::before{content:"›";position:absolute;left:4px;top:-1px;color:var(--auto);font-weight:700;font-size:16px}
+  .change .note{margin-top:13px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:11px}
+
+  /* ---------- 時間軸 ---------- */
+  .phase{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:18px;box-shadow:var(--shadow);overflow:hidden}
+  .phase-top{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--paper-2)}
+  .phase-badge{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;background:var(--ink);color:var(--paper);padding:5px 12px;border-radius:7px;flex-shrink:0}
+  .phase-top h3{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700}
+  .phase-top .when{margin-left:auto;font-size:13px;color:var(--muted);font-weight:500}
+  .phase-body{padding:16px 24px 22px}
+  .step{display:flex;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:none}
+  .step-n{flex-shrink:0;width:26px;height:26px;border-radius:8px;background:var(--paper-2);color:var(--ink);font-weight:700;font-size:13px;display:grid;place-items:center;font-family:'JetBrains Mono',monospace}
+  .step-txt{font-size:15px;color:var(--ink-soft)}
+  .step-txt b{color:var(--ink);font-weight:700}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px;margin-left:5px;vertical-align:middle}
+  .pill.auto{background:var(--auto-bg);color:var(--auto)}
+  .pill.manual{background:var(--manual-bg);color:var(--manual)}
+  .pill.sign{background:var(--sign-bg);color:var(--sign)}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .substep{margin-top:7px;padding-left:6px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:5px}
+  .substep span{font-size:13.5px;color:var(--muted)}
+
+  /* ---------- 產出物 ---------- */
+  .assets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  .asset{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);position:relative}
+  .asset .ico{font-size:22px;margin-bottom:8px}
+  .asset h4{font-size:15px;font-weight:700;margin-bottom:4px}
+  .asset p{font-size:13px;color:var(--ink-soft)}
+  .status{position:absolute;top:16px;right:16px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
+  .status.have{background:var(--ok-bg);color:var(--ok)}
+  .status.todo{background:var(--manual-bg);color:var(--manual)}
+
+  /* ---------- 待辦 / 技術整合 ---------- */
+  .todo{background:linear-gradient(135deg,#FFF8F2,#FDEFE4);border:1.5px solid #E8B894;border-radius:18px;padding:24px 26px}
+  .todo h3{font-family:'Noto Serif TC',serif;font-size:19px;color:var(--manual);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+  .todo .sub2{font-size:13px;color:var(--ink-soft);margin-bottom:14px}
+  .todo-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed #E8B894}
+  .todo-item:last-child{border:none;padding-bottom:0}
+  .todo-item .chk{flex-shrink:0;width:22px;height:22px;border:2px solid var(--manual);border-radius:7px;margin-top:3px}
+  .todo-item .t b{color:var(--ink);font-weight:700;display:block;margin-bottom:2px}
+  .todo-item .t span{font-size:14px;color:var(--ink-soft)}
+  .api-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+  .api{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;background:#fff;border:1px solid #E8B894;color:var(--manual);padding:2px 9px;border-radius:6px}
+
+  /* ---------- 名詞統一 ---------- */
+  .terms{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .terms th,.terms td{text-align:left;padding:13px 18px;font-size:14.5px;border-bottom:1px solid var(--line)}
+  .terms th{background:var(--paper-2);font-weight:700;color:var(--ink);font-size:13px;letter-spacing:.03em}
+  .terms tr:last-child td{border-bottom:none}
+  .terms td:first-child{color:var(--muted);width:34%}
+  .terms td b{color:var(--ink)}
+  .terms code{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--paper-2);padding:1px 6px;border-radius:5px;color:var(--auto)}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:78px;padding-top:26px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px}
+  footer b{color:var(--ink-soft)}
+
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:680px){
+    .lanes,.changes{grid-template-columns:1fr}
+    .phase-top{flex-wrap:wrap}.phase-top .when{margin-left:0;width:100%}
+  }
+  @media print{
+    body{background:#fff;background-image:none}
+    .lane:hover{transform:none;box-shadow:none}
+    .hero{padding:28px 0 18px}
+    section{margin-top:34px;page-break-inside:avoid}
+    .phase,.lane,.change,.asset,.todo{box-shadow:none;border:1px solid #ccc}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="kicker">一方 OnePlace ｜ 營運流程 SOP <span class="ver">v0.2</span></span>
+    <h1>續約線上簽約<br><em>標準作業流程</em>說明書</h1>
+    <p class="lede">租客表示要續約 → 發一個「預約時段」連結。預約頁面當下就讓租客確認條件、更新資料、拿到虛擬帳號；系統自動發卡並告知流程，同事再把續約特約與電子簽約備齊，約定時段線上快速完成。</p>
+    <div class="meta-row">
+      <span class="tag">目標耗時 <b>15 分鐘</b></span>
+      <span class="tag">模式 <b>全程線上 / 文字溝通</b></span>
+      <span class="tag">簽約 <b>JGB 電子簽約</b></span>
+      <span class="tag">對帳 <b>固定虛擬帳號自動化</b></span>
+    </div>
+    <div class="legend">
+      <span class="lg"><span class="dot auto"></span>系統自動</span>
+      <span class="lg"><span class="dot manual"></span>同事手動</span>
+      <span class="lg"><span class="dot sign"></span>線上簽約（JGB）</span>
+      <span class="lg"><span class="dot ok"></span>完結 / 留存</span>
+    </div>
+  </header>
+
+  <!-- 0. 整體定位 -->
+  <section id="anchor">
+    <div class="sec-head">
+      <span class="sec-num">00</span>
+      <div>
+        <h2>整體定位</h2>
+        <div class="sub">同色 SOP 的方向是對的：以「預約時段連結」當作整個續約流程的入口。</div>
+      </div>
+    </div>
+    <div class="anchor-row">
+      <span class="step-chip">租客表示要續約</span>
+      <span class="arrow">→</span>
+      <span class="step-chip">發送「預約時段」連結</span>
+      <span class="arrow">→</span>
+      <span>租客在連結內當下完成確認＋更新＋取號</span>
+    </div>
+  </section>
+
+  <!-- 1. 兩條動線 -->
+  <section id="lanes">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <div>
+        <h2>租客視角：只要記住兩條動線</h2>
+        <div class="sub">所有訊息與步驟都圍繞這兩件事展開，一開始就讓租客看懂全貌。</div>
+      </div>
+    </div>
+    <div class="lanes">
+      <div class="lane pay">
+        <div class="lane-ico">💳</div>
+        <span class="lane-label">動線一</span>
+        <h3>付款設定（匯訂）</h3>
+        <ul class="lane-steps">
+          <li><span class="n">1</span>在預約頁面更新個人資料</li>
+          <li><span class="n">2</span>取得固定式虛擬帳號（當下即發送）</li>
+          <li><span class="n">3</span>完成首期款匯款 → 系統自動對帳，不需回傳收據</li>
+        </ul>
+      </div>
+      <div class="lane sign">
+        <div class="lane-ico">✍️</div>
+        <span class="lane-label">動線二</span>
+        <h3>合約簽署（JGB 電子簽約）</h3>
+        <ul class="lane-steps">
+          <li><span class="n">1</span>收到續約特約 + JGB 電子簽約連結</li>
+          <li><span class="n">2</span>在 JGB 線上預覽、簽回</li>
+          <li><span class="n">3</span>我方於 JGB 簽回 → 線上點交結案</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 這次兩大改動 -->
+  <section id="changes">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <div>
+        <h2>這次的兩大改動</h2>
+        <div class="sub">本次想做的主要更動，已列為待辦（細節整合與 API 見第 05 節）。</div>
+      </div>
+    </div>
+    <div class="changes">
+      <div class="change">
+        <span class="badge">改動 ①</span>
+        <h3>預約頁面整合「確認 + 匯訂」</h3>
+        <ul>
+          <li>租客可確認<b>租金、租期、入住人數</b>是否有變動</li>
+          <li>整合匯訂連結資料 → 讓租客<b>更新個人資料</b></li>
+          <li>整合匯訂連結資料 → <b>取得固定式虛擬帳號</b></li>
+          <li>希望租客在<b>預約當下同時完成</b>以上兩件事</li>
+        </ul>
+        <div class="note">取得虛擬帳號後會打 API；之後提供匯訂 code，研究以嵌入或其他方式整合進預約頁面。</div>
+      </div>
+      <div class="change">
+        <span class="badge">改動 ②</span>
+        <h3>預約完成後自動通知</h3>
+        <ul>
+          <li>匯訂完成後 → 自動發一張<b>「已預約好這個時間」卡片</b></li>
+          <li>同時<b>直接告知租客我們的續約流程</b>是什麼</li>
+        </ul>
+        <div class="note">「已預約」卡片目前已有；「續約流程說明（節點說明圖）」卡片需產出，見第 04 節。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 完整流程 -->
+  <section id="flow">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <div>
+        <h2>完整流程（同事 SOP）</h2>
+        <div class="sub">分為系統自動段與同事準備段，最後在約定時段線上快速完成。</div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-top"><span class="phase-badge">Phase 1</span><h3>預約頁面 — 租客當下完成</h3><span class="when">預約時段連結內</span></div>
+      <div class="phase-body">
+        <div class="step"><span class="step-n">1</span><span class="step-txt">租客<b>確認租金、租期、入住人數</b>是否有變動。<span class="pill auto">系統</span></span></div>
+        <div class="step"><span class="step-n">2</span><span class="step-txt">透過整合的匯訂連結<b>更新個人資料</b>。<span class="pill auto">系統</span></span></div>
+        <div class="step"><span class="step-n">3</span><span class="step-txt"><b>取得固定式虛擬帳號</b>（取得後打 API，後續自動對帳）。<span class="pill auto">系統</span></span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-top"><span class="phase-badge">Phase 2</span><h3>預約完成 — 自動通知 + 事前佈署</h3><span class="when">完成預約即刻</span></div>
+      <div class="phase-body">
+        <div class="step"><span class="step-n">1</span><span class="step-txt">自動發送<b>「已預約好這個時間」卡片</b>（已有）。<span class="pill auto">系統</span></span></div>
+        <div class="step"><span class="step-n">2</span><span class="step-txt">自動發送<b>節點說明圖卡片</b> → 一預約完就讓租客知道續約流程。<span class="pill auto">系統</span></span></div>
+        <div class="step"><span class="step-n">3</span><span class="step-txt">事前佈署：<b>建立電子簽約並發送 JGB 連結</b>。<span class="pill sign">簽約</span></span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-top"><span class="phase-badge">Phase 3</span><h3>同事準備 — 找時間把資料備齊</h3><span class="when">預約後、約定時段前</span></div>
+      <div class="phase-body">
+        <div class="step"><span class="step-n">1</span><span class="step-txt">準備<b>續約資料</b>。<span class="pill manual">同事</span></span></div>
+        <div class="step"><span class="step-n">2</span><span class="step-txt">準備<b>續約特約</b>（Google Docs；不像初次簽約完整，主要含：住哪裡、第一期要繳什麼費用等） → <b>email 或 LINE 寄給租客</b>。<span class="pill manual">同事</span></span></div>
+        <div class="step"><span class="step-n">3</span><span class="step-txt"><b>建好 JGB 並傳送給租客</b>。<span class="pill sign">簽約</span></span></div>
+        <div class="step"><span class="step-n">4</span><span class="step-txt"><b>算清楚首月租金</b>，由同事算好後給租客。<span class="pill manual">同事</span></span></div>
+        <div class="step"><span class="step-n">5</span><span class="step-txt">告知租客：約定時段<b>前可先預覽、先確認簽回</b>，正式時段就是快速確認即可。<span class="pill manual">同事</span></span></div>
+        <div class="step"><span class="step-n">6</span><span class="step-txt">虛擬帳號<b>不需再單獨發送</b> — 已在 Phase 1 取得時即發送給租客。<span class="pill auto">系統</span></span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-top"><span class="phase-badge">Phase 4</span><h3>約定時段 — 正式簽約（文字溝通）</h3><span class="when">15 分鐘內完成</span></div>
+      <div class="phase-body">
+        <div class="step"><span class="step-n">1</span><span class="step-txt">跟租客<b>約上線，用文字溝通即可</b>。<span class="pill manual">同事</span></span></div>
+        <div class="step"><span class="step-n">2</span><span class="step-txt"><b>檢視租客的簽回結果</b>。<span class="pill sign">簽約</span></span></div>
+        <div class="step"><span class="step-n">3</span><span class="step-txt"><b>換我方簽回</b>。<span class="pill sign">簽約</span></span></div>
+        <div class="step"><span class="step-n">4</span><span class="step-txt"><b>線上點交、完結</b>。<span class="pill ok">完結</span></span></div>
+        <div class="step"><span class="step-n">5</span><span class="step-txt">把 <b>JGB 整個流程跑完</b>。<span class="pill sign">簽約</span></span></div>
+        <div class="step"><span class="step-n">6</span><span class="step-txt">當場告知租客：<b>「我們已完成續約」</b>。<span class="pill ok">完結</span></span></div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-top"><span class="phase-badge">Phase 5</span><h3>完結後 — 留存與通知</h3><span class="when">簽約完成後</span></div>
+      <div class="phase-body">
+        <div class="step"><span class="step-n">1</span><span class="step-txt">製作一份<b>紙本截圖（即特約）</b>作為留存憑證。<span class="pill ok">留存</span></span></div>
+        <div class="step"><span class="step-n">2</span><span class="step-txt"><b>通知相關人員</b>（會計 Joan）去預設讀印。<span class="pill manual">同事</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 需產出物 -->
+  <section id="assets">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <div>
+        <h2>需要的卡片與文件</h2>
+        <div class="sub">流程中要用到的素材；標示「待產出」者為這次需要新做的。</div>
+      </div>
+    </div>
+    <div class="assets">
+      <div class="asset"><span class="status have">已有</span><div class="ico">📅</div><h4>「已預約好時間」卡片</h4><p>匯訂完成後自動發給租客，確認預約時段。</p></div>
+      <div class="asset"><span class="status todo">待產出</span><div class="ico">🗺️</div><h4>節點說明圖卡片</h4><p>一預約完就讓租客知道續約流程有哪些節點。</p></div>
+      <div class="asset"><span class="status have">已有</span><div class="ico">📄</div><h4>續約特約（Google Docs）</h4><p>含住哪裡、第一期費用等；email / LINE 寄給租客。</p></div>
+      <div class="asset"><span class="status todo">待產出</span><div class="ico">🧾</div><h4>結案紙本截圖</h4><p>完結後製作（即特約），留存並給會計預設讀印。</p></div>
+    </div>
+  </section>
+
+  <!-- 5. 待辦 / 技術整合 -->
+  <section id="todo">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <div>
+        <h2>待辦與技術整合</h2>
+        <div class="sub">主要圍繞「預約頁面整合匯訂」與後續 API 串接。</div>
+      </div>
+    </div>
+    <div class="todo">
+      <h3>⚙️ 待辦清單</h3>
+      <div class="sub2">改動 ① / ② 落地所需的整合工作。</div>
+      <div class="todo-item">
+        <div class="chk"></div>
+        <div class="t"><b>預約頁面整合匯訂連結</b><span>之後會提供匯訂連結的 code，研究能否用「嵌入」或其他方式整合，讓租客在預約當下同時更新資料＋取得固定式虛擬帳號。</span></div>
+      </div>
+      <div class="todo-item">
+        <div class="chk"></div>
+        <div class="t"><b>API 串接</b><span>取得固定式虛擬帳號後打 API；匯訂連結部分還會再串以下 API：</span>
+          <div class="api-tags"><span class="api">取號後 → API</span><span class="api">API → JGB</span><span class="api">API → Ragic</span><span class="api">API → 傳送</span></div>
+        </div>
+      </div>
+      <div class="todo-item">
+        <div class="chk"></div>
+        <div class="t"><b>產出兩張素材</b><span>① 節點說明圖卡片（預約完即發送）；② 結案紙本截圖（完結後留存）。</span></div>
+      </div>
+      <div class="todo-item">
+        <div class="chk"></div>
+        <div class="t"><b>預約完成後自動通知</b><span>串接：匯訂完成 → 自動發「已預約」卡片 + 自動告知續約流程（節點說明圖）。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 名詞統一 -->
+  <section id="terms">
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <div>
+        <h2>名詞統一（避免同事混淆）</h2>
+        <div class="sub">先統一稱呼，SOP 內一律使用「統一稱呼」欄。</div>
+      </div>
+    </div>
+    <table class="terms">
+      <tr><th>對話中的寫法</th><th>統一稱呼</th><th>說明</th></tr>
+      <tr><td><code>匯訂 / 匯定 / 匯訂連結</code></td><td><b>匯訂連結</b></td><td>更新個人資料 + 取得固定式虛擬帳號的線上連結（LIFF）。</td></tr>
+      <tr><td><code>GB / JGB / ZGB</code></td><td><b>JGB（電子簽約）</b></td><td>另一家電子簽約廠商的系統；租客在那邊簽約、我方也在那邊簽回。</td></tr>
+      <tr><td><code>簽迴</code></td><td><b>簽回</b></td><td>於 JGB 線上完成雙方簽署。</td></tr>
+      <tr><td><code>特約 / 紙本最後一頁</code></td><td><b>續約特約</b></td><td>續約用，較初次簽約精簡；完結後製作紙本截圖留存並給會計。</td></tr>
+    </table>
+  </section>
+
+  <footer>
+    <b>一方 OnePlace</b> ｜ 續約線上簽約流程說明書 ｜ 版本 v0.2（依本次流程更新）<br>
+    本文件為內部營運用途，內容以實際系統設定與專案團隊確認為準。
+  </footer>
+
+</div>
+</body>
+</html>
